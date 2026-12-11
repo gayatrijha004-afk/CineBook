@@ -1,0 +1,4 @@
+{% load cb %}{% promo m as tag %}<a class="card" href="{% url 'movie_detail' m.pk %}"><div class="poster{% if not m.poster_src %} nopic{% endif %}">
+{% if m.poster_src %}<img src="{{ m.poster_src }}" alt="{{ m.title }}" loading="lazy" onerror="var p=this.parentNode;p.classList.add('nopic');var t=p.querySelector('.nopic-t');if(t)t.hidden=false;this.remove()">{% endif %}<span class="nopic-t"{% if m.poster_src %} hidden{% endif %}>{{ m.title|truncatechars:40 }}</span>
+{% if m.avg_rating %}<div class="rate">★ {{ m.avg_rating }}<small>{{ m.review_count }} votes</small></div>{% endif %}{% if tag %}<span class="ribbon">{{ tag }}</span>{% endif %}</div>
+<h3>{{ m.title }}</h3><p>{% for g in m.genres.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %} · {{ m.language.name }}</p></a>

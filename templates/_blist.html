@@ -1,0 +1,3 @@
+{% if items %}<section><h3>{{ title }}</h3>{% for b in items %}<div class="trow"><div><b>{{ b.show.movie.title }}</b><br><small class="muted">{{ b.show.screen.theater.name }} · Screen {{ b.show.screen.number }}</small></div>
+<div>{{ b.show.start_time|date:"D, d M · h:i A" }}<br><small class="muted">Seats {{ b.seat_labels }} · ₹{{ b.total|floatformat:0 }}</small></div>
+<div><a class="btn ghost" href="{% url 'booking_detail' b.ref %}">Details</a> {% if dl %}<a class="btn" href="{% url 'ticket_download' b.ref %}">Ticket</a>{% endif %}</div></div>{% endfor %}</section>{% endif %}

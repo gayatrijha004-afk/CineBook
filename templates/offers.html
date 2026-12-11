@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Offers &amp; Discounts – CineBook{% endblock %}{% block content %}
+<div class="wrap"><div class="sh pad"><div><h2>Offers &amp; Discounts</h2><p class="subh dark">Choose seats, then apply a code on the booking summary page before you pay.</p></div></div>
+<div class="ogrid">{% for o in offers %}<article class="ocard"><div class="obadge">{{ o.badge }}</div><div class="obody"><h3>{{ o.title }}</h3><p>{{ o.description }}</p>
+<ul class="oterms"><li>{% if o.movie %}Valid on <a href="{% url 'movie_detail' o.movie_id %}">{{ o.movie.title }}</a>{% else %}Valid on all movies{% endif %}</li>{% if o.min_amount %}<li>Minimum booking ₹{{ o.min_amount|floatformat:0 }}</li>{% endif %}{% if o.max_discount %}<li>Maximum discount ₹{{ o.max_discount|floatformat:0 }}</li>{% endif %}<li>Valid till {{ o.valid_to|date:"d M Y" }}</li>{% if o.per_user_limit %}<li>{{ o.per_user_limit }} use per customer</li>{% endif %}</ul>
+<div class="ocode"><code>{{ o.code }}</code><button type="button" class="btn ghost" data-code="{{ o.code }}" onclick="if(navigator.clipboard){navigator.clipboard.writeText(this.dataset.code)};this.textContent='Copied ✓'">Copy code</button></div></div></article>
+{% empty %}<p class="muted">No active offers right now. Check back soon!</p>{% endfor %}</div></div>{% endblock %}

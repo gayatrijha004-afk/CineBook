@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load static %}{% block title %}Select seats – {{ show.movie.title }}{% endblock %}{% block content %}
+<div class="wrap"><div class="shead"><div><h1>{{ show.movie.title }}</h1><p class="muted">{{ show.screen.theater.name }}, {{ show.screen.theater.city }} · Screen {{ show.screen.number }} · {{ show.start_time|date:"D, d M" }} · {{ show.start_time|time:"h:i A" }}</p></div>
+<a class="btn ghost" href="{% url 'movie_detail' show.movie_id %}#shows">Change show</a></div>
+<div class="legend"><span><i class="seat available"></i>Available</span><span><i class="seat sel"></i>Selected</span><span><i class="seat held"></i>Reserved</span><span><i class="seat booked"></i>Booked</span>
+{% for c, p in prices %}<span class="cat {{ c|lower }}">{{ c|title }} ₹{{ p }}</span>{% endfor %}</div>
+<div id="seatmap" data-status="{% url 'seat_status' show.pk %}" data-hold="{% url 'seat_hold' show.pk %}" data-max="{{ max_seats }}">{% csrf_token %}
+<div class="screen">SCREEN THIS WAY</div>
+{% for row, seats in rows %}<div class="srow"><b>{{ row }}</b>{% for ss in seats %}<button type="button" class="seat {{ ss.seat.category|lower }} {{ ss.state }}{% if ss.seat.number == 5 %} gap{% endif %}" data-id="{{ ss.id }}" data-label="{{ ss.seat.label }}" data-price="{{ ss.price|floatformat:0 }}" data-cat="{{ ss.seat.category|lower }}" data-state="{{ ss.state }}" aria-label="Seat {{ ss.seat.label }}">{{ ss.seat.number }}</button>{% endfor %}</div>{% empty %}<p class="muted">No seats configured for this show.</p>{% endfor %}</div>
+<div class="sbar"><div><span id="slist" class="muted">Select up to {{ max_seats }} seats</span><div id="snote" class="warn"></div></div>
+<div class="sright"><b id="stotal">₹0</b><button id="sgo" class="btn big" disabled>Proceed</button></div></div></div>
+<script src="{% static 'booking/js/seats.js' %}"></script>{% endblock %}

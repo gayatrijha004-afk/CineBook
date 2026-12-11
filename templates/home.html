@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block content %}
+{% if banners %}<div class="hero-wrap"><div class="hero" id="hero">{% for m in banners %}{% if m.banner %}
+<a class="slide bslide" href="{% url 'movie_detail' m.pk %}" aria-label="{{ m.title }} – book tickets"><img src="{{ m.banner.url }}" alt="{{ m.title }}"><div class="bcap"><h2>{{ m.title }}</h2><span class="btn">Book tickets</span></div></a>
+{% else %}<div class="slide">
+<div class="stext"><span class="tag">{{ m.language.name }} · {{ m.get_certification_display }}</span><h1>{{ m.title }}</h1>
+<p class="smeta">{% for g in m.genres.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %} · {{ m.duration_min }} min</p>
+<p>{{ m.description|truncatechars:110 }}</p><a class="btn big" href="{% url 'movie_detail' m.pk %}">Book tickets</a></div>
+{% if m.poster_src %}<img class="hposter" src="{{ m.poster_src }}" alt="{{ m.title }} poster">{% endif %}</div>{% endif %}{% endfor %}</div>
+<button class="harrow hl" id="hprev" aria-label="Previous">‹</button><button class="harrow hr" id="hnext" aria-label="Next">›</button>
+<div class="hdots" id="hdots">{% for m in banners %}<i></i>{% endfor %}</div></div>{% endif %}
+<div class="mband"><div class="wrap">
+<section><div class="sh"><div><h2>Now Showing{% if city %} in {{ city }}{% endif %}</h2><p class="subh">Movies you can book right now</p></div><a href="{% url 'movies' %}">See All ›</a></div>{% include "_hrow.html" with items=now_showing empty="No shows scheduled yet. Run: python manage.py seed_demo" %}</section>
+<section><div class="sh"><div><h2>Recommended Movies</h2><p class="subh">Picked for you</p></div><a href="{% url 'movies' %}?sort=rating">See All ›</a></div>{% include "_hrow.html" with items=recommended empty="Nothing to recommend yet." %}</section>
+{% if viewed %}<section><div class="sh"><div><h2>Recently Viewed</h2><p class="subh">Pick up where you left off</p></div></div>{% include "_hrow.html" with items=viewed empty="" %}</section>
+{% endif %}<section><div class="sh"><div><h2>Trending Now</h2><p class="subh">What everyone is booking</p></div></div>{% include "_hrow.html" with items=trending empty="" %}</section>
+<section id="coming"><div class="sh"><div><h2>Coming Soon</h2><p class="subh">Releasing soon in cinemas</p></div><a href="{% url 'movies' %}?status=coming">See All ›</a></div>{% include "_hrow.html" with items=coming_soon empty="Nothing announced." %}</section>
+</div></div>
+<div class="wrap">
+<section><div class="promos">
+<a class="promo" href="{% url 'offers' %}"><span class="pico">🎟️</span><h3>Special Offers</h3><p>{% if offer_top %}Use code <b>{{ offer_top.code }}</b> – {{ offer_top.title }}.{% else %}Coupons and deals on every booking.{% endif %}</p><span class="pcta">View all offers ›</span></a>
+<a class="promo" href="{% url 'movies' %}?status=showing"><span class="pico">🍿</span><h3>Combo Offers</h3><p>Make it a full movie night – pair your tickets with snack combos at the cinema.</p><span class="pcta">Book &amp; combine ›</span></a>
+<a class="promo" href="{% url 'movies' %}?sort=price_desc"><span class="pico">👑</span><h3>Premium Experience</h3><p>Reserve Gold and Premium seats for the best view in the house.</p><span class="pcta">Go premium ›</span></a>
+</div></section>
+<section><div class="sh"><h2>Browse by Genre</h2></div><div class="chips">{% for g in genres %}<a href="{% url 'movies' %}?genre={{ g.id }}">{{ g.name }} <small>{{ g.n }}</small></a>{% endfor %}</div></section>
+<section><div class="sh"><h2>Recently Added</h2></div>{% include "_hrow.html" with items=recent empty="" %}</section>
+<section id="theaters"><div class="sh"><h2>Theaters{% if city %} in {{ city }}{% endif %}</h2></div><div class="tgrid">{% for t in theaters %}<div class="tcard"><h3>{{ t.name }}</h3><p>{{ t.address }}</p><small>{{ t.n }} screen{{ t.n|pluralize }}</small></div>{% empty %}<p class="muted">No theaters yet.</p>{% endfor %}</div></section>
+</div>{% endblock %}

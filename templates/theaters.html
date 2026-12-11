@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}Theatres – CineBook{% endblock %}{% block content %}
+<div class="wrap"><div class="sh pad"><div><h2>Theatres{% if city %} in {{ city }}{% endif %}</h2><p class="subh dark">Find a cinema and see what’s playing</p></div><button type="button" class="btn ghost" onclick="document.getElementById('citydlg').showModal()">Change city</button></div>
+{% for city_name, ts in groups %}<h3 class="cityh">{{ city_name }}</h3><div class="tgrid">{% for t in ts %}<div class="tcard"><h3>{{ t.name }}</h3><p>{{ t.address }}</p><small>{{ t.screens_n }} screen{{ t.screens_n|pluralize }} · {{ t.movies_n }} movie{{ t.movies_n|pluralize }} now showing</small><div class="tact"><a class="btn" href="{% url 'movies' %}?theater={{ t.id }}">View shows</a></div></div>{% endfor %}</div>
+{% empty %}<p class="muted">No theatres found{% if city %} in {{ city }}{% endif %}.</p>{% endfor %}</div>{% endblock %}

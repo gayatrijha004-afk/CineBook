@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}My account – CineBook{% endblock %}{% block content %}
+<div class="wrap"><div class="sh pad"><h2>My account</h2><a href="{% url 'my_bookings' %}">My bookings ›</a></div>
+<div class="pgrid"><div><form method="post" class="authbox" style="margin:0;max-width:none">{% csrf_token %}<h3>Profile</h3>{{ form.as_p }}<button class="btn">Save changes</button></form></div>
+<div><div class="stat"><b>{{ stats.n }}</b> confirmed booking{{ stats.n|pluralize }}<br><b>₹{{ stats.spent|default:0|floatformat:0 }}</b> spent</div>
+<p><a class="btn ghost" href="{% url 'password_change' %}">Change password</a></p>
+<h3>My reviews</h3>{% for r in reviews %}<div class="review"><a href="{% url 'movie_detail' r.movie_id %}#reviews"><b>{{ r.movie.title }}</b></a> <span class="stars">{{ r.rating }} ★</span><p>{{ r.text|truncatechars:140 }}</p></div>
+{% empty %}<p class="muted">No reviews yet. After you attend a booked show, rate it on the movie page.</p>{% endfor %}</div></div>
+<section><h3>Payment history</h3>{% if payments %}<div style="overflow-x:auto"><table class="dt"><tr><th>Date</th><th>Movie</th><th>Amount</th><th>Status</th><th>Transaction ID</th><th>Order ID</th></tr>
+{% for p in payments %}<tr><td>{{ p.created_at|date:"d M Y, h:i A" }}</td><td>{{ p.booking.show.movie.title }}</td><td>₹{{ p.amount|floatformat:0 }}</td><td>{% if p.status == "CREATED" %}Not completed{% else %}{{ p.status|title }}{% endif %}</td><td>{{ p.razorpay_payment_id|default:"–" }}</td><td><small>{{ p.razorpay_order_id }}</small></td></tr>{% endfor %}</table></div>
+{% else %}<p class="muted">No payments yet.</p>{% endif %}</section></div>{% endblock %}

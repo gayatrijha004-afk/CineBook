@@ -1,0 +1,12 @@
+Welcome back, {{ name }}!
+
+You’ve successfully logged in to your CineBook account on {{ when }}.
+
+We’re glad to see you again. New releases, your favourite theaters and the best seats are just a click away.
+
+Explore movies: {{ explore_url }}
+
+Wasn’t you? Reset your password right away: {{ reset_url }}
+
+{{ tagline }}
+© {{ year }} CineBook

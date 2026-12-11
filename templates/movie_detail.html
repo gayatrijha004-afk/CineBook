@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% block title %}{{ movie.title }} – CineBook{% endblock %}{% block content %}
+<section class="mhero" style="background:{% if movie.poster_src %}linear-gradient(90deg,#20243f 35%,rgba(32,36,63,.6)),url('{{ movie.poster_src }}') center/cover{% else %}linear-gradient(110deg,#20243f,#3a3f5c){% endif %}">
+<div class="wrap mh"><div class="mposter">{% if movie.poster_src %}<img src="{{ movie.poster_src }}" alt="{{ movie.title }}">{% else %}<span>{{ movie.title }}</span>{% endif %}</div>
+<div><h1>{{ movie.title }}</h1>
+{% if movie.avg_rating %}<div class="rbadge">★ {{ movie.avg_rating }}/5 <small>({{ movie.review_count }} review{{ movie.review_count|pluralize }})</small></div>{% endif %}
+<p class="meta"><span>{{ movie.duration_min }} min</span><span>{% for g in movie.genres.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</span><span>{{ movie.get_certification_display }}</span><span>{{ movie.release_date|date:"d M Y" }}</span><span>{{ movie.language.name }}</span></p>
+<a class="btn big" href="#shows">Book tickets</a></div></div></section>
+<div class="wrap">
+<section><h2>About the movie</h2><p class="lead">{{ movie.description }}</p></section>
+{% if movie.director or movie.cast.all %}<section><h2>Cast &amp; crew</h2><div class="chips">
+{% if movie.director %}<span class="person"><b>{{ movie.director.name }}</b><small>Director</small></span>{% endif %}
+{% for p in movie.cast.all %}<span class="person"><b>{{ p.name }}</b><small>Cast</small></span>{% endfor %}</div></section>{% endif %}
+{% if trailer %}<section id="trailer"><h2>Trailer</h2><div class="video"><iframe src="https://www.youtube-nocookie.com/embed/{{ trailer }}" title="{{ movie.title }} trailer" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture" allowfullscreen sandbox="allow-scripts allow-same-origin allow-presentation"></iframe></div></section>{% endif %}
+{% if movie.images.all %}<section><h2>Gallery</h2><div class="gallery">{% for i in movie.images.all %}<img src="{{ i.image.url }}" alt="{{ movie.title }} still" loading="lazy">{% endfor %}</div></section>{% endif %}
+<section id="shows"><h2>Showtimes{% if city %} in {{ city }}{% endif %}</h2>
+{% if dates %}<div class="dates">{% for d in dates %}<a class="{% if d == sel %}on{% endif %}" href="?date={{ d|date:'Y-m-d' }}#shows"><b>{{ d|date:"d" }}</b>{{ d|date:"D" }}</a>{% endfor %}</div>
+{% for g in groups %}<div class="trow"><div><h3>{{ g.theater.name }}</h3><small class="muted">{{ g.theater.city }}</small></div>
+<div class="times">{% for s in g.shows %}<a class="time" href="{% url 'seat_map' s.pk %}">{{ s.start_time|time:"h:i A" }}<small>Screen {{ s.screen.number }}{% if s.from_price %} · from ₹{{ s.from_price }}{% endif %}</small></a>{% endfor %}</div></div>{% endfor %}
+
+{% else %}<p class="muted">No upcoming shows{% if city %} in {{ city }}{% endif %}. Try another city.</p>{% endif %}</section>
+<section id="reviews"><h2>Reviews</h2>
+{% if user.is_authenticated %}{% if can_review %}<form method="post" action="{% url 'review_submit' movie.pk %}" class="rform">{% csrf_token %}
+<b>{% if mine %}Edit your review{% else %}Rate this movie{% endif %}</b>
+<select name="rating">{% for i in "54321" %}<option value="{{ i }}" {% if mine.rating|stringformat:"s" == i %}selected{% endif %}>{{ i }} ★</option>{% endfor %}</select>
+<textarea name="text" maxlength="1000" placeholder="Share your thoughts">{{ mine.text }}</textarea><button class="btn">Save review</button></form>
+{% else %}<p class="muted">Only viewers who've attended a booked show can review.</p>{% endif %}
+{% else %}<p class="muted"><a href="{% url 'login' %}?next={{ request.path }}">Sign in</a> to review.</p>{% endif %}
+{% for r in reviews %}<div class="review"><div><b>{{ r.user.first_name|default:r.user.username }}</b>
+{% if r.verified %}<span class="vbadge">✔ Verified viewer</span>{% endif %}<span class="stars">{{ r.rating }} ★</span><small class="muted">{{ r.created_at|date:"d M Y" }}</small></div>
+<p>{{ r.text }}</p>
+{% if r.user_id == user.id %}<form method="post" action="{% url 'review_delete' r.pk %}">{% csrf_token %}<button class="link">Delete</button></form>
+{% elif user.is_authenticated %}<form method="post" action="{% url 'review_report' r.pk %}">{% csrf_token %}<button class="link">Report</button></form>{% endif %}</div>
+{% empty %}<p class="muted">No reviews yet.</p>{% endfor %}</section>
+{% if similar %}<section><h2>You might also like</h2><div class="row">{% for m in similar %}{% include "_card.html" %}{% endfor %}</div></section>{% endif %}
+</div>{% endblock %}

@@ -1,0 +1,56 @@
+{% load static %}<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}CineBook – Book Movie Tickets{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'booking/css/cinebook.css' %}"></head><body>
+<header class="top">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+<symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 0 0 8v2h18v-2a2 2 0 0 1 0-8V6H3z"/><path d="M13 6v12" stroke-dasharray="2 2"/></symbol>
+<symbol id="i-tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24"><path d="M9 4H4v16h5M16 8l4 4-4 4M20 12H9"/></symbol>
+<symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol></defs></svg>
+<div class="wrap bar">
+ <div class="hleft"><a class="logo" href="{% url 'home' %}">Cine<b>Book</b></a>
+  <form class="search" action="{% url 'movies' %}"><input name="q" value="{{ request.GET.q }}" placeholder="Search for Movies, Cast and more" aria-label="Search"></form></div>
+ <div class="hright">
+  <button class="citybtn" type="button" onclick="document.getElementById('citydlg').showModal()" aria-label="Choose city">{{ city|default:"All cities" }} ⌄</button>
+  {% if user.is_authenticated %}<a class="avatar" href="{% url 'profile' %}" title="My profile">{{ user.first_name|default:user.username|slice:":1"|upper }}</a>{% else %}<a class="btn signin" href="{% url 'login' %}">Sign in</a>{% endif %}
+  <button class="menubtn" id="menubtn" type="button" aria-label="Menu" aria-controls="drawer" aria-expanded="false"><i></i><i></i><i></i></button>
+ </div></div>
+<dialog id="citydlg" class="citydlg"><form method="get"><h3>Select your city</h3><div class="ctiles">
+  <button name="city" value="" class="ctile {% if not city %}on{% endif %}">All cities</button>{% for c in cities %}<button name="city" value="{{ c }}" class="ctile {% if c == city %}on{% endif %}">{{ c }}</button>{% endfor %}</div>
+  <button type="button" class="link" onclick="this.closest('dialog').close()">Close</button></form></dialog>
+<nav class="sub"><div class="wrap"><div class="subl"><a href="{% url 'movies' %}">Movies</a><a href="{% url 'stream' %}">Stream</a><a href="{% url 'movies' %}?status=coming">Coming Soon</a><a href="{% url 'theaters' %}">Theatres</a></div>
+ <div class="subr"><a href="{% url 'offers' %}">Offers</a>{% if user.is_authenticated %}<a href="{% url 'my_bookings' %}">My Bookings</a>{% endif %}{% if user.is_staff %}<a href="{% url 'dashboard' %}">Dashboard</a><a href="/admin/">Admin</a>{% endif %}</div></div></nav>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-label="Menu">
+ <div class="dhead"><h3>Hey{% if user.is_authenticated %}, {{ user.first_name|default:user.username }}{% endif %}!</h3><button type="button" class="dclose" data-close aria-label="Close menu">✕</button></div>
+ {% if user.is_authenticated %}<a class="dcard" href="{% url 'profile' %}"><span class="avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}</span><span><b>{{ user.get_full_name|default:user.username }}</b><small>{{ user.email }}</small></span><svg class="ic chev"><use href="#i-chev"/></svg></a>
+ {% else %}<div class="dcard"><span class="gift">🎁</span><span class="dpromo">Unlock special offers &amp; great benefits</span><a class="dlogin" href="{% url 'login' %}">Login / Register</a></div>{% endif %}
+ {% if user.is_authenticated %}<a class="ditem" href="{% url 'profile' %}"><svg class="ic"><use href="#i-user"/></svg><span><b>My Profile</b><small>Edit your details &amp; see payments</small></span><svg class="ic chev"><use href="#i-chev"/></svg></a>
+ <a class="ditem" href="{% url 'my_bookings' %}"><svg class="ic"><use href="#i-ticket"/></svg><span><b>My Bookings</b><small>View tickets &amp; download PDFs</small></span><svg class="ic chev"><use href="#i-chev"/></svg></a>
+ {% else %}<a class="ditem locked" href="{% url 'login' %}?next={% url 'profile' %}"><svg class="ic"><use href="#i-user"/></svg><span><b>My Profile</b><small>Login to view your profile</small></span><svg class="ic chev"><use href="#i-lock"/></svg></a>
+ <a class="ditem locked" href="{% url 'login' %}?next={% url 'my_bookings' %}"><svg class="ic"><use href="#i-ticket"/></svg><span><b>My Bookings</b><small>View all your tickets</small></span><svg class="ic chev"><use href="#i-lock"/></svg></a>{% endif %}
+ <a class="ditem" href="{% url 'offers' %}"><svg class="ic"><use href="#i-tag"/></svg><span><b>Offers &amp; Discounts</b><small>Coupon codes and movie deals</small></span><svg class="ic chev"><use href="#i-chev"/></svg></a>
+ <a class="ditem" href="{% url 'stream' %}"><svg class="ic"><use href="#i-tv"/></svg><span><b>Stream</b><small>Premieres, trailers &amp; coming soon</small></span><svg class="ic chev"><use href="#i-chev"/></svg></a>
+ <a class="ditem" href="{% url 'theaters' %}"><svg class="ic"><use href="#i-pin"/></svg><span><b>Theatres</b><small>Find cinemas and their shows</small></span><svg class="ic chev"><use href="#i-chev"/></svg></a>
+ {% if user.is_staff %}<a class="ditem" href="{% url 'dashboard' %}"><svg class="ic"><use href="#i-chart"/></svg><span><b>Dashboard</b><small>Revenue, bookings &amp; analytics</small></span><svg class="ic chev"><use href="#i-chev"/></svg></a>
+ <a class="ditem" href="/admin/"><svg class="ic"><use href="#i-gear"/></svg><span><b>Admin Panel</b><small>Manage movies, shows, offers &amp; users</small></span><svg class="ic chev"><use href="#i-chev"/></svg></a>
+ {% else %}<a class="ditem" href="/admin/login/?next=/dashboard/"><svg class="ic"><use href="#i-gear"/></svg><span><b>Admin Login</b><small>For CineBook staff only</small></span><svg class="ic chev"><use href="#i-chev"/></svg></a>{% endif %}
+ {% if user.is_authenticated %}<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="ditem"><svg class="ic"><use href="#i-out"/></svg><span><b>Sign out</b></span></button></form>{% endif %}
+</aside>
+</header>
+{% if messages %}<div class="wrap">{% for m in messages %}<div class="flash {{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+<main>{% block content %}{% endblock %}</main>
+<footer><div class="wrap fgrid">
+<div><div class="logo">Cine<b>Book</b></div><p class="tagline">Discover. Book. Enjoy.</p><p>Book tickets for the latest movies at theaters in your city – pick your seats, pay securely and get your ticket instantly.</p></div>
+<div><h4>Explore</h4><a href="{% url 'movies' %}">Now showing</a><a href="{% url 'movies' %}?status=coming">Coming soon</a><a href="{% url 'stream' %}">Stream</a><a href="{% url 'theaters' %}">Theatres</a><a href="{% url 'offers' %}">Offers</a></div>
+<div><h4>Account</h4>{% if user.is_authenticated %}<a href="{% url 'profile' %}">My account</a><a href="{% url 'my_bookings' %}">My bookings</a>{% else %}<a href="{% url 'login' %}">Sign in</a><a href="{% url 'register' %}">Create account</a><a href="{% url 'password_reset' %}">Forgot password</a>{% endif %}</div>
+<div><h4>Popular cities</h4>{% for c in cities|slice:":5" %}<a href="{% url 'home' %}?city={{ c|urlencode }}">{{ c }}</a>{% endfor %}</div></div>
+<div class="copy">© CineBook · Discover. Book. Enjoy. · A portfolio project<br><small>Movie data and posters: this product uses the TMDB API but is not endorsed or certified by TMDB. Posters belong to their respective owners.</small></div></footer>
+<script src="{% static 'booking/js/cinebook.js' %}"></script></body></html>

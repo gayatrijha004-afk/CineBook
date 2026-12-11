@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Stream – CineBook{% endblock %}{% block content %}
+<div class="mband"><div class="wrap"><div class="sbrand"><span class="playdot">▶</span><div><b>STREAM</b><small>Premieres, trailers and what’s coming next</small></div></div>
+{% if sync.running %}<p class="muted" role="status">Fetching the latest releases from TMDB… this page refreshes by itself.</p><script>setTimeout(function () { location.reload(); }, 6000);</script>
+{% elif sync.ok == False %}<p class="muted" role="status">The latest releases could not be refreshed from TMDB right now ({{ sync.error }}); showing what is already saved. We will retry shortly.</p>{% endif %}
+<section><div class="sh"><div><h2>Premieres</h2><p class="subh">Brand new releases</p></div></div>
+<div class="row grid">{% for m in premieres %}{% include "_card.html" %}{% empty %}<p class="muted">{% if tmdb_on %}No new releases yet.{% else %}No new releases yet. Movie data comes from TMDB – add TMDB_API_KEY to .env (see README).{% endif %}</p>{% endfor %}</div></section>
+<section><div class="sh"><div><h2>Coming Soon</h2><p class="subh">Mark your calendar</p></div><a href="{% url 'movies' %}?status=coming">See All ›</a></div>
+<div class="row grid">{% for m in coming %}{% include "_card.html" %}{% empty %}<p class="muted">{% if tmdb_on %}Nothing announced.{% else %}Nothing announced. Movie data comes from TMDB – add TMDB_API_KEY to .env (see README).{% endif %}</p>{% endfor %}</div></section>
+{% if trailers %}<section><div class="sh"><div><h2>Watch Trailers</h2><p class="subh">Movies with a trailer – open one to play it</p></div></div>{% include "_hrow.html" with items=trailers empty="" %}</section>{% endif %}
+</div></div>{% endblock %}

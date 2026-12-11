@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}My bookings – CineBook{% endblock %}{% block content %}
+<div class="wrap"><div class="sh pad"><h2>My bookings</h2></div>
+{% include "_blist.html" with title="Upcoming" items=upcoming dl=True %}{% include "_blist.html" with title="Past" items=past dl=True %}{% include "_blist.html" with title="Cancelled" items=cancelled dl=False %}
+{% if not upcoming and not past and not cancelled %}<p class="muted">No bookings yet. <a href="{% url 'home' %}">Find a movie</a></p>{% endif %}</div>{% endblock %}

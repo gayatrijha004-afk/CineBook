@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% load static %}{% block title %}Booking – CineBook{% endblock %}{% block content %}
+<div class="wrap"><div class="authbox wide"><h2>{% if b.status == "CONFIRMED" %}✔ Booking confirmed{% else %}Booking summary{% endif %}</h2>
+<h3>{{ b.show.movie.title }}</h3><p class="muted">{{ b.show.screen.theater.name }} · Screen {{ b.show.screen.number }}<br>{{ b.show.start_time|date:"D, d M Y" }} · {{ b.show.start_time|time:"h:i A" }}</p>
+<table class="sum">{% if b.status == "PENDING" %}{% for ss in seats %}<tr><td>{{ ss.seat.label }} <small class="muted">{{ ss.seat.category|title }}</small></td><td>₹{{ ss.price|floatformat:0 }}</td></tr>{% endfor %}
+{% else %}<tr><td>Seats: <b>{{ b.seat_labels|default:"–" }}</b></td><td></td></tr>{% endif %}
+{% if b.discount %}<tr><td>Subtotal</td><td>₹{{ b.list_price|floatformat:0 }}</td></tr><tr class="disc"><td>Coupon {{ b.coupon }}</td><td>−₹{{ b.discount|floatformat:0 }}</td></tr>{% endif %}<tr class="tot"><td>Total</td><td>₹{{ b.total|floatformat:0 }}</td></tr></table>
+{% if b.status == "PENDING" %}<div class="coupon">{% if b.coupon %}<div class="cpon"><span>🏷️ <b>{{ b.coupon }}</b> applied – you save ₹{{ b.discount|floatformat:0 }}</span><form method="post" action="{% url 'coupon_remove' b.ref %}">{% csrf_token %}<button class="link">Remove</button></form></div>
+{% else %}<form method="post" action="{% url 'coupon_apply' b.ref %}" class="cform">{% csrf_token %}<input name="code" placeholder="Have a coupon code?" maxlength="20" autocomplete="off"><button class="btn">Apply</button></form>
+{% if offers %}<div class="ochips">{% for o in offers %}<button type="button" class="ochip" title="{{ o.title }}" onclick="this.closest('.coupon').querySelector('[name=code]').value='{{ o.code }}'">{{ o.code }} · {{ o.badge }}</button>{% endfor %}</div>{% endif %}{% endif %}</div>
+<p class="timer">Seats held for <b id="cd" data-end="{{ b.expires_at|date:'c' }}">2:00</b></p>
+<div id="pay" data-create="{% url 'pay_create' b.ref %}" data-verify="{% url 'pay_verify' b.ref %}" data-failed="{% url 'pay_failed' b.ref %}">{% csrf_token %}
+<button id="paybtn" class="btn big">Pay ₹{{ b.total|floatformat:0 }}</button><p id="paynote" class="warn"></p>
+</div>
+<p><a href="{% url 'seat_map' b.show_id %}">‹ Change seats</a></p>
+<script>(function(){var el=document.getElementById("cd");function t(){var end=new Date(el.dataset.end).getTime(),s=Math.max(0,Math.round((end-Date.now())/1000));el.textContent=Math.floor(s/60)+":"+String(s%60).padStart(2,"0");if(s<=0){location.reload();return}setTimeout(t,1000)}t()})();</script>
+<script src="{% static 'booking/js/payment.js' %}"></script>
+{% elif b.status == "CONFIRMED" %}<p class="muted">Booking ID: CB-{{ b.ref|stringformat:"s"|slice:":8"|upper }}{% if payment %}<br>Paid ₹{{ payment.amount|floatformat:2 }} · Payment ID {{ payment.razorpay_payment_id }} · Order {{ payment.razorpay_order_id }}{% endif %}</p>
+<a class="btn big" href="{% url 'ticket_download' b.ref %}">Download ticket (PDF)</a>
+<form method="post" action="{% url 'booking_cancel' b.ref %}" onsubmit="return confirm('Cancel this booking and request a refund?')">{% csrf_token %}<button class="link">Cancel booking</button></form>
+<small class="muted">Free cancellation until 2 hours before the show.</small>
+{% elif b.status == "EXPIRED" %}<p class="flash error">Your 2-minute hold expired and the seats were released.</p><a class="btn" href="{% url 'seat_map' b.show_id %}">Pick seats again</a>
+{% elif b.status == "CANCELLED" %}<p class="flash">This booking was cancelled and refunded.</p>
+{% else %}<p class="flash error">Payment was received after your hold expired and the seats were taken. You've been refunded.</p><a class="btn" href="{% url 'seat_map' b.show_id %}">Pick seats again</a>{% endif %}
+</div></div>{% endblock %}

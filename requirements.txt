@@ -1,0 +1,12 @@
+Django>=5.0
+psycopg2-binary
+celery[redis]
+redis
+razorpay
+Pillow
+reportlab
+qrcode[pil]
+python-dotenv
+whitenoise
+gunicorn
+dj-database-url

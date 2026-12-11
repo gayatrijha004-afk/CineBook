@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block content %}<div class="wrap"><form method="post" class="authbox"><h2>Sign in</h2>{% csrf_token %}{% if locked %}<p class="flash error">Too many failed attempts. Please try again in 15 minutes.</p>{% endif %}
+<input type="hidden" name="next" value="{{ next }}">{{ form.as_p }}<button class="btn big">Sign in</button>
+<p class="muted"><a href="{% url 'password_reset' %}">Forgot password?</a> · New here? <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p></form></div>{% endblock %}

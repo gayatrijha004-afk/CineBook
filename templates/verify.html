@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}<div class="wrap"><div class="authbox wide">
+{% if valid %}<h2 style="color:#15803d">✔ Valid ticket</h2><h3>{{ b.show.movie.title }}</h3><p>{{ b.show.screen.theater.name }} · Screen {{ b.show.screen.number }}<br>{{ b.show.start_time|date:"D, d M Y · h:i A" }}<br>Seats: <b>{{ b.seat_labels }}</b></p>
+{% elif b %}<h2 style="color:#b91c1c">✖ Ticket not valid</h2><p>This booking is {{ b.status|lower }}.</p>
+{% else %}<h2 style="color:#b91c1c">✖ Ticket not recognised</h2>{% endif %}</div></div>{% endblock %}

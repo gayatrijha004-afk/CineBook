@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Welcome back to CineBook</title>
+<style>@media (max-width:620px){.wrap{width:100%!important}.pad{padding:24px 20px!important}.btn a{display:block!important}h1{font-size:24px!important}}</style></head>
+<body style="margin:0;padding:0;background:#f2f3f5;font-family:Arial,Helvetica,sans-serif;color:#2b2d31;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">You’re signed in to CineBook – your next movie is waiting.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f3f5;"><tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" class="wrap" width="600" cellpadding="0" cellspacing="0" style="width:600px;max-width:100%;background:#ffffff;border-radius:14px;overflow:hidden;">
+<tr><td align="center" style="background:#2b2d31;padding:26px 20px;"><a href="{{ home_url }}"><img src="cid:{{ logo_cid }}" alt="CineBook" width="220" style="display:block;border:0;height:auto;max-width:100%;color:#f5b700;font:700 26px Arial,sans-serif;"></a></td></tr>
+<tr><td style="background:#f5b700;height:5px;font-size:0;line-height:0;">&nbsp;</td></tr>
+<tr><td class="pad" style="padding:38px 40px 12px;">
+<h1 style="margin:0 0 14px;font-size:28px;line-height:1.25;color:#2b2d31;">Welcome back, {{ name }}! 🎬</h1>
+<p style="margin:0 0 12px;font-size:16px;line-height:1.6;color:#2b2d31;">You’ve successfully logged in to your CineBook account on <b>{{ when }}</b>.</p>
+<p style="margin:0 0 26px;font-size:16px;line-height:1.6;color:#4b4e55;">We’re glad to see you again. New releases, your favourite theaters and the best seats are just a click away.</p>
+<table role="presentation" align="center" cellpadding="0" cellspacing="0"><tr><td class="btn" style="border-radius:8px;background:#f5b700;"><a href="{{ explore_url }}" style="display:inline-block;padding:14px 36px;color:#1f2023;font-weight:700;font-size:16px;text-decoration:none;border-radius:8px;">Explore Movies</a></td></tr></table>
+</td></tr>
+<tr><td class="pad" style="padding:22px 40px 30px;"><p style="margin:0;font-size:13px;line-height:1.5;color:#6b7280;border-top:1px solid #ececec;padding-top:18px;">Wasn’t you? <a href="{{ reset_url }}" style="color:#b07d00;">Reset your password</a> right away.</p></td></tr>
+<tr><td align="center" style="background:#2b2d31;padding:22px;"><p style="margin:0;color:#f5b700;font-weight:700;letter-spacing:1px;font-size:15px;">{{ tagline }}</p><p style="margin:8px 0 0;color:#a9acb4;font-size:12px;">© {{ year }} CineBook · You received this because you signed in to your account.</p></td></tr>
+</table></td></tr></table></body></html>
