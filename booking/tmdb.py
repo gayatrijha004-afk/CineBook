@@ -44,15 +44,19 @@ def paged(path, max_pages=MAX_TMDB_PAGE, **params):
         page += 1
         time.sleep(0.03)
 
-def http_get_bytes(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "CineBook/1.0"}), timeout=30) as r:
+def http_get_bytes(url, timeout=30):
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "CineBook/1.0"}
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
 
 def norm(s): return re.sub(r"[^a-z0-9]+", "", (s or "").lower().replace("&", "and"))
 def _year(c): return int(c["release_date"][:4]) if c.get("release_date") else None
 
 def best_match(entry, results):
-    """entry = (title, language_code, year). Accepts a TMDB result ONLY if language, year (±1) and title all agree – it never guesses.
+    """entry = (title, language_code, year). Accepts a TMDB result ONLY if language, year (Â±1) and title all agree â€“ it never guesses.
     Title rule: exact (ignoring punctuation), or "<title>: subtitle", or (long titles only) a near-identical spelling."""
     title, lang, year = entry; want, best = norm(title), None
     raw = re.escape(re.sub(r"\s+", " ", title.strip().lower()))
