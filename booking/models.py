@@ -45,6 +45,16 @@ class Movie(models.Model):
             return self.poster.url if self.poster else ""
         except ValueError:
             return ""
+    @property
+    def banner_src(self):
+        try:
+            return self.banner.url if (
+                self.banner
+                and settings.DEBUG
+                and self.banner.storage.exists(self.banner.name)
+            ) else ""
+        except Exception:
+            return ""
     def refresh_rating(self):
         qs = self.reviews.filter(is_hidden=False)
         self.avg_rating = round(qs.aggregate(a=Avg("rating"))["a"] or 0, 1)

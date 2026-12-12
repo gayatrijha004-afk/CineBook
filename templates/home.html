@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block content %}
-{% if banners %}<div class="hero-wrap"><div class="hero" id="hero">{% for m in banners %}{% if m.banner %}
-<a class="slide bslide" href="{% url 'movie_detail' m.pk %}" aria-label="{{ m.title }} – book tickets"><img src="{{ m.banner.url }}" alt="{{ m.title }}"><div class="bcap"><h2>{{ m.title }}</h2><span class="btn">Book tickets</span></div></a>
+{% if banners %}<div class="hero-wrap"><div class="hero" id="hero">{% for m in banners %}{% if m.banner_src %}
+<a class="slide bslide" href="{% url 'movie_detail' m.pk %}" aria-label="{{ m.title }} – book tickets"><img src="{{ m.banner_src }}" alt="{{ m.title }}"><div class="bcap"><h2>{{ m.title }}</h2><span class="btn">Book tickets</span></div></a>
 {% else %}<div class="slide">
 <div class="stext"><span class="tag">{{ m.language.name }} · {{ m.get_certification_display }}</span><h1>{{ m.title }}</h1>
 <p class="smeta">{% for g in m.genres.all %}{{ g.name }}{% if not forloop.last %}, {% endif %}{% endfor %} · {{ m.duration_min }} min</p>
